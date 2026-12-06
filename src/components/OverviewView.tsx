@@ -87,7 +87,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     const saved = wedding.ceremonySchedule?.[key === 'engagement' ? 'roka' : key];
     if (saved?.dateTime) {
       celebrationTargetDates[key].date = saved.dateTime;
-      celebrationTargetDates[key].muhurat = saved.isDemo ? 'Demo timing - not confirmed' : saved.theme;
+      celebrationTargetDates[key].muhurat = saved.isDemo ? 'Suggested timing - not confirmed' : saved.theme;
     }
   }
 

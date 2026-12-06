@@ -576,9 +576,9 @@ test.describe('migrated wedding compatibility', () => {
     await navigate(page, 'Overview');
     await expect(page.getByRole('button', { name: 'Haldi Ceremony', exact: true })).toBeEnabled();
     await page.getByRole('button', { name: 'Haldi Ceremony', exact: true }).click();
-    await expect(page.locator('main')).toContainText('Demo timing - not confirmed');
-    await expect(page.locator('main')).toContainText('Haldi Ceremony (demo schedule)');
-    await expect(page.locator('main')).toContainText('Vivaah & Vedic Pheras (demo schedule)');
+    await expect(page.locator('main')).toContainText('Suggested timing - not confirmed');
+    await expect(page.locator('main')).toContainText('Haldi Ceremony (suggested schedule)');
+    await expect(page.locator('main')).toContainText('Vivaah & Vedic Pheras (suggested schedule)');
     await page.reload();
     await expect(page.getByRole('button', { name: 'Haldi Ceremony', exact: true })).toBeEnabled();
     await page.getByTitle('Edit Wedding Details', { exact: true }).click();
@@ -586,7 +586,7 @@ test.describe('migrated wedding compatibility', () => {
     await page.locator('form').getByRole('button', { name: 'Save Changes', exact: true }).click();
     await expect(page.locator('main')).toContainText('9 March 2027');
     await expect(page.locator('main')).not.toContainText('Time not scheduled');
-    await expect(page.locator('main')).not.toContainText('Vivaah & Vedic Pheras (demo schedule)');
+    await expect(page.locator('main')).not.toContainText('Vivaah & Vedic Pheras (suggested schedule)');
   });
 });
 

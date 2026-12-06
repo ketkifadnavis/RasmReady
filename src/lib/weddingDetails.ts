@@ -14,10 +14,10 @@ export function weddingSchedule(wedding: WeddingConfig) {
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateTime);
     const date = new Date(dateOnly ? `${dateTime}T00:00:00` : dateTime);
     return [{
-      id, name: saved?.isDemo ? `${name} (demo schedule)` : name,
+      id, name: saved?.isDemo ? `${name} (suggested schedule)` : name,
       date: date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
       time: dateOnly ? 'Time not scheduled' : date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }),
-      muhurat: saved?.isDemo ? 'Demo timing - not confirmed' : wedding.muhuratTime || 'Wedding ceremony',
+      muhurat: saved?.isDemo ? 'Suggested timing - not confirmed' : wedding.muhuratTime || 'Wedding ceremony',
       theme: saved?.theme || 'Wedding celebration',
     }];
   });
