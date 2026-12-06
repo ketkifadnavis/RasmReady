@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { WeddingLogo } from './WeddingLogo';
 import { weddingContacts, weddingSchedule } from '../lib/weddingDetails';
 import { 
   Users, 
@@ -1056,11 +1057,7 @@ export const GuestsView: React.FC<GuestsViewProps> = ({
 
               {/* Official Bride & Groom Logo */}
               <div className="w-16 h-20 mx-auto rounded-t-full rounded-b-md overflow-hidden border-2 border-[#C9A984]/80 shadow-md bg-[#FAF7F2] my-2">
-                <img
-                  src={`${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-11-06_at_12.09.50_AM_0ee25bbd.png`}
-                  alt="Bride and Groom Logo"
-                  className="w-full h-full object-cover"
-                />
+                <WeddingLogo wedding={wedding} />
               </div>
 
               <p className="text-xs uppercase tracking-[0.25em] text-[#8B4459] font-serif font-bold mt-1">

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { WeddingLogo } from './WeddingLogo';
 import { 
   X, 
   FileDown, 
@@ -182,11 +183,7 @@ _Generated via RasmReady • Har taiyaari, apno ke saath._`;
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left">
               <div className="w-16 h-20 rounded-t-full rounded-b-lg overflow-hidden border-2 border-[#C9A984] shadow-md shrink-0 bg-[#FAF7F2]">
-                <img
-                  src={`${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-11-06_at_12.09.50_AM_0ee25bbd.png`}
-                  alt="Bride and Groom Logo"
-                  className="w-full h-full object-cover"
-                />
+                <WeddingLogo wedding={wedding} />
               </div>
               <div className="space-y-1">
                 <span className="text-[10px] uppercase font-semibold tracking-[0.3em] text-[#E8D4BE] block">

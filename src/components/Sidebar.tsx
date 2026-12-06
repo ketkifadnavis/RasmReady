@@ -1,4 +1,5 @@
 import React from 'react';
+import { WeddingLogo } from './WeddingLogo';
 import { 
   Home, 
   Palette, 
@@ -110,11 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Couple Card snippet with official Logo */}
           <div className="mt-4 p-2.5 rounded-2xl bg-[#EFECE6]/70 dark:bg-[#251F29] border border-[#E4DFD7] dark:border-[#382E3C] flex items-center gap-2.5">
             <div className="w-10 h-12 rounded-t-full rounded-b-md overflow-hidden border border-[#C9A984]/70 shadow-2xs shrink-0 bg-[#FAF7F2]">
-              <img 
-                src={`${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-11-06_at_12.09.50_AM_0ee25bbd.png`}
-                alt={`${wedding.brideName} & ${wedding.groomName} Logo`} 
-                className="w-full h-full object-cover"
-              />
+              <WeddingLogo wedding={wedding} />
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-serif font-semibold text-xs text-[#38232B] dark:text-stone-100 truncate">

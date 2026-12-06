@@ -190,6 +190,54 @@ test('wedding details load correctly, preserve local time, refresh, and export t
   expect(Buffer.concat(chunks).subarray(0, 4).toString()).toBe('%PDF');
 });
 
+test('all wedding logos update with couple details, dates, refresh and wedding switching', async ({ page }) => {
+  await startWorkspace(page);
+  const logos = (name: string) => page.getByRole('img', { name: `${name} wedding logo`, exact: true });
+  await expect(logos('Host Tester & First Partner')).toHaveCount(2);
+  for (const logo of await logos('Host Tester & First Partner').all()) {
+    await expect(logo).toContainText('H & F');
+    await expect(logo).toContainText('28.02.2027');
+  }
+  await page.getByTitle('Edit Wedding Details', { exact: true }).click();
+  await page.locator('form input[type="text"]').nth(0).fill('Priya');
+  await page.locator('form input[type="text"]').nth(1).fill('Rahul');
+  await page.locator('form input[type="datetime-local"]').fill('2027-03-14T18:30');
+  await page.locator('form').getByRole('button', { name: 'Save Changes', exact: true }).click();
+  await expect(logos('Priya & Rahul')).toHaveCount(2);
+  await waitForSave(page);
+  await page.reload();
+  await expect(logos('Priya & Rahul')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Export Summary (PDF)', exact: true }).click();
+  await expect(logos('Priya & Rahul')).toHaveCount(3);
+  for (const logo of await logos('Priya & Rahul').all()) {
+    await expect(logo).toContainText('P & R');
+    await expect(logo).toContainText('14.03.2027');
+  }
+  await page.getByTitle('Print document', { exact: true }).locator('..').getByRole('button').last().click();
+  await navigate(page, 'Guests');
+  await page.getByRole('button', { name: 'Digital E-Cards & WhatsApp', exact: true }).click();
+  await expect(logos('Priya & Rahul')).toHaveCount(2);
+  for (const logo of await logos('Priya & Rahul').all()) {
+    await expect(logo).toContainText('P & R');
+    await expect(logo).toContainText('14.03.2027');
+  }
+  await page.getByRole('heading', { name: /Digital E-Card & 1-Click/ }).locator('../..').getByRole('button').click();
+  await page.getByTitle('Switch between weddings or join another', { exact: true }).click();
+  await page.getByRole('button', { name: 'Create another wedding', exact: true }).click();
+  await page.getByLabel('Your name', { exact: true }).fill('Asha');
+  await page.getByLabel("Partner's name", { exact: true }).fill('Amit');
+  await page.getByLabel('Wedding date and time', { exact: true }).fill('2028-04-09T17:00');
+  await page.getByLabel('Venue and location', { exact: true }).fill('Second Venue');
+  await page.locator('form').getByRole('button', { name: 'Create wedding', exact: true }).click();
+  await navigate(page, 'Overview');
+  await expect(logos('Asha & Amit')).toHaveCount(2);
+  await expect(logos('Priya & Rahul')).toHaveCount(0);
+  for (const logo of await logos('Asha & Amit').all()) {
+    await expect(logo).toContainText('A & A');
+    await expect(logo).toContainText('09.04.2028');
+  }
+});
+
 test('task validation, cancellation, all status transitions, search, side filters and delete confirmation', async ({ page }) => {
   await startWorkspace(page);
   await navigate(page, 'Tasks');
@@ -605,6 +653,9 @@ test.describe('migrated wedding compatibility', () => {
     expect(dateUpdate.ok()).toBe(true);
     await expect(page.locator('main')).toContainText('8 March 2027');
     await expect(page.locator('main')).toContainText('Time not scheduled');
+    for (const logo of await page.getByRole('img', { name: 'Host Tester & First Partner wedding logo', exact: true }).all()) {
+      await expect(logo).toContainText('08.03.2027');
+    }
     await page.getByTitle('Edit Wedding Details', { exact: true }).click();
     await expect(page.locator('form input[type="datetime-local"]')).toHaveValue('2027-03-08T00:00');
     await page.getByPlaceholder('e.g. Chandra Mahal Palace & Gardens, Jaipur').fill('Migrated wedding venue');

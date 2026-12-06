@@ -23,6 +23,7 @@ import {
   FileDown
 } from 'lucide-react';
 import { WeddingSummaryModal } from './WeddingSummaryModal';
+import { WeddingLogo } from './WeddingLogo';
 import { weddingSchedule } from '../lib/weddingDetails';
 import { 
   BudgetItem, 
@@ -241,11 +242,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {/* Official Bride & Groom Jharokha Arch Logo */}
             <div className="relative group shrink-0">
               <div className="w-28 sm:w-32 rounded-t-full rounded-b-2xl overflow-hidden shadow-md border-2 border-[#C9A984]/70 dark:border-[#8E6E52] bg-[#FAF7F2] dark:bg-[#251E28] transition-transform duration-300 group-hover:scale-105">
-                <img
-                  src={`${import.meta.env.BASE_URL}assets/aistudio/Screenshot_2026-11-06_at_12.09.50_AM_0ee25bbd.png`}
-                  alt={`${wedding.brideName} & ${wedding.groomName} Vivaah Official Logo`}
-                  className="w-full h-auto object-cover block"
-                />
+                <WeddingLogo wedding={wedding} className="w-full h-auto block" />
               </div>
             </div>
 
