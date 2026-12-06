@@ -179,6 +179,9 @@ export const VendorsView: React.FC<VendorsViewProps> = ({
           <option value="dhol_dj">Dhol &amp; DJ</option>
           <option value="makeup_mua">Bridal Makeup / MUA</option>
           <option value="attire">Couture &amp; Attire</option>
+          <option value="invitations">Cards &amp; Hampers</option>
+          <option value="venue">Venue Booking</option>
+          <option value="transport">Vintage Car / Transport</option>
         </select>
 
         <select
@@ -190,6 +193,7 @@ export const VendorsView: React.FC<VendorsViewProps> = ({
           <option value="shortlisted">Shortlisted</option>
           <option value="booked">Booked &amp; Contracted</option>
           <option value="completed">Completed / Cleared</option>
+          <option value="cancelled">Cancelled</option>
         </select>
 
         <span className="ml-auto text-stone-400">

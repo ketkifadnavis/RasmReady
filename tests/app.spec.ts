@@ -358,9 +358,87 @@ test('vendor contracts are reachable, editable, filterable and sync idempotently
   await page.getByRole('button', { name: 'Sync Vendors', exact: true }).click();
   await expect(page.locator('tr').filter({ hasText: 'QA Updated Catering' })).toHaveCount(1);
   await navigate(page, 'Vendors');
+  await page.getByTitle('Edit Vendor', { exact: true }).click();
+  await page.getByPlaceholder('e.g. Pandit Rakesh Shastri').fill('QA Renamed Catering');
+  await page.locator('form').getByRole('button', { name: 'Update Vendor', exact: true }).click();
+  await navigate(page, 'Money tracker');
+  await page.getByRole('button', { name: 'Sync Vendors', exact: true }).click();
+  await expect(page.locator('tr').filter({ hasText: 'QA Renamed Catering' })).toHaveCount(1);
+  await expect(page.locator('tr').filter({ hasText: 'QA Updated Catering' })).toHaveCount(0);
+  await navigate(page, 'Vendors');
   page.once('dialog', dialog => dialog.accept());
   await page.getByTitle('Delete Vendor', { exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'QA Updated Catering', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'QA Renamed Catering', exact: true })).toHaveCount(0);
+});
+
+test('similarly named vendors remain separate budget entries and vendor categories map to budget categories', async ({ page }) => {
+  await startWorkspace(page);
+  await navigate(page, 'Vendors');
+  for (const [name, category] of [
+    ['Royal Studio', 'decor'], ['Studio', 'makeup_mua'], ['Airport Cars', 'transport'],
+    ['Garden Venue', 'venue'], ['Invitation House', 'invitations'],
+  ]) {
+    await page.getByRole('button', { name: 'Add Vendor', exact: true }).click();
+    await page.getByPlaceholder('e.g. Pandit Rakesh Shastri').fill(name);
+    await page.getByPlaceholder('e.g. Pt. Rakesh').fill('QA Contact');
+    await page.getByPlaceholder('+91 98200 12345').fill('0000000000');
+    await page.locator('form select').first().selectOption(category);
+    if (category === 'transport') await page.locator('form select').nth(1).selectOption('cancelled');
+    await page.locator('form').getByRole('button', { name: 'Save Vendor', exact: true }).click();
+    if (name === 'Royal Studio') {
+      await navigate(page, 'Money tracker');
+      await page.getByRole('button', { name: 'Sync Vendors', exact: true }).click();
+      await expect(page.locator('tbody tr')).toHaveCount(1);
+      await navigate(page, 'Vendors');
+    }
+  }
+  for (const category of ['transport', 'venue', 'invitations']) {
+    await page.locator('main select').first().selectOption(category);
+    await expect(page.locator('main h3')).toHaveCount(1);
+  }
+  await page.locator('main select').first().selectOption('all');
+  await page.locator('main select').nth(1).selectOption('cancelled');
+  await expect(page.getByRole('heading', { name: 'Airport Cars', exact: true })).toBeVisible();
+  await expect(page.locator('main h3')).toHaveCount(1);
+  await page.locator('main select').nth(1).selectOption('all');
+  await navigate(page, 'Money tracker');
+  await page.getByRole('button', { name: 'Sync Vendors', exact: true }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(5);
+  await page.locator('main select').nth(1).selectOption('other');
+  await expect(page.getByText('Studio (makeup_mua)', { exact: true })).toBeVisible();
+  await page.locator('main select').nth(1).selectOption('logistics');
+  await expect(page.getByText('Airport Cars (transport)', { exact: true })).toBeVisible();
+  await page.locator('main select').nth(1).selectOption('all');
+  await page.getByRole('button', { name: 'Sync Vendors', exact: true }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(5);
+  await waitForSave(page);
+  await page.reload();
+  await navigate(page, 'Money tracker');
+  await expect(page.locator('tbody tr')).toHaveCount(5);
+});
+
+test('venue, jewelry, entertainment, gifts and logistics expenses retain editable and filterable categories', async ({ page }) => {
+  await startWorkspace(page);
+  await navigate(page, 'Money tracker');
+  for (const category of ['venue', 'jewelry', 'entertainment', 'gifts', 'logistics']) {
+    await page.getByRole('button', { name: 'Add Expense', exact: true }).click();
+    await page.getByPlaceholder('e.g. Mandap Floral Decor or Sangeet DJ').fill(`QA ${category}`);
+    await page.locator('form select').nth(1).selectOption(category);
+    await page.locator('form').getByRole('button', { name: 'Add Item', exact: true }).click();
+    const expense = page.locator('tr').filter({ hasText: `QA ${category}` });
+    await expect(expense).toBeVisible();
+    await expense.getByTitle('Edit Expense', { exact: true }).click();
+    await expect(page.locator('form select').nth(1)).toHaveValue(category);
+    await page.locator('form').getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.locator('main select').nth(1).selectOption(category);
+    await expect(expense).toBeVisible();
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await page.locator('main select').nth(1).selectOption('all');
+  }
+  await waitForSave(page);
+  await page.reload();
+  await navigate(page, 'Money tracker');
+  await expect(page.locator('tbody tr')).toHaveCount(5);
 });
 
 test('planning changes persist remotely, optional fields can be cleared, and large photos are rejected', async ({ page }) => {

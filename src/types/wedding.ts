@@ -23,6 +23,7 @@ export type PaymentStatus = 'unpaid' | 'advance_paid' | 'fully_paid';
 export interface BudgetItem {
   id: string;
   weddingId: string;
+  vendorId?: string;
   title: string;
   category: BudgetCategory;
   event: CeremonyEvent;

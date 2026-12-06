@@ -144,23 +144,37 @@ export default function App() {
   // Budget Auto-Sync with Vendors
   const handleSyncVendors = () => {
     setBudgetItems(prev => {
-      let updated = [...prev];
+      const updated = [...prev];
       vendors.forEach(vendor => {
-        const existingIndex = updated.findIndex(b => b.title.toLowerCase().includes(vendor.name.toLowerCase()));
+        const syncedId = `b-v-${vendor.id}`;
+        const syncedTitle = `${vendor.name} (${vendor.category})`;
+        const category = vendor.category === 'makeup_mua' ? 'other'
+          : vendor.category === 'transport' ? 'logistics' : vendor.category;
+        let existingIndex = updated.findIndex(b => b.vendorId === vendor.id || b.id === syncedId);
+        if (existingIndex < 0) {
+          existingIndex = updated.findIndex(b => !b.vendorId && !b.id.startsWith('b-v-') && (
+            b.title.toLowerCase() === vendor.name.toLowerCase()
+            || b.title.toLowerCase() === syncedTitle.toLowerCase()));
+        }
         if (existingIndex >= 0) {
           updated[existingIndex] = {
             ...updated[existingIndex],
+            vendorId: vendor.id,
+            title: updated[existingIndex].id === syncedId ? syncedTitle : updated[existingIndex].title,
+            category,
             estimatedAmount: vendor.totalQuotation,
+            actualAmount: updated[existingIndex].id === syncedId ? vendor.totalQuotation : updated[existingIndex].actualAmount,
             paidAmount: vendor.advancePaid,
             paymentStatus: vendor.advancePaid >= vendor.totalQuotation ? 'fully_paid' : vendor.advancePaid > 0 ? 'advance_paid' : 'unpaid',
             updatedAt: new Date().toISOString(),
           };
         } else {
           updated.push({
-            id: `b-v-${vendor.id}`,
+            id: syncedId,
             weddingId: wedding.id,
-            title: `${vendor.name} (${vendor.category})`,
-            category: (vendor.category as any) || 'other',
+            vendorId: vendor.id,
+            title: syncedTitle,
+            category,
             event: vendor.eventsCovered[0] || 'shaadi',
             estimatedAmount: vendor.totalQuotation,
             actualAmount: vendor.totalQuotation,

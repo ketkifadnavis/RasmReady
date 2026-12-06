@@ -356,7 +356,12 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
           <option value="mehendi_artist">Mehendi Artists</option>
           <option value="pandit">Pandit &amp; Rituals</option>
           <option value="invitations">Cards &amp; Hampers</option>
-          <option value="attire">Attire &amp; Jewelry</option>
+          <option value="attire">Attire &amp; Outfits</option>
+          <option value="jewelry">Jewelry</option>
+          <option value="venue">Venue Booking</option>
+          <option value="entertainment">Entertainment</option>
+          <option value="gifts">Gifts</option>
+          <option value="logistics">Logistics &amp; Travel</option>
           <option value="other">Other</option>
         </select>
 
@@ -545,7 +550,10 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                     <option value="mehendi_artist">Mehendi Artist</option>
                     <option value="pandit">Pandit &amp; Havan</option>
                     <option value="invitations">Cards &amp; Hampers</option>
-                    <option value="attire">Attire &amp; Jewelry</option>
+                    <option value="attire">Attire &amp; Outfits</option>
+                    <option value="jewelry">Jewelry</option>
+                    <option value="entertainment">Entertainment</option>
+                    <option value="gifts">Gifts</option>
                     <option value="venue">Venue Booking</option>
                     <option value="logistics">Logistics &amp; Travel</option>
                     <option value="other">Other</option>
