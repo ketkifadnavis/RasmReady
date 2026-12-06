@@ -562,6 +562,10 @@ test.describe('migrated wedding compatibility', () => {
     await expect(page.getByRole('heading', { name: 'Imported engagement theme', exact: true })).toBeVisible();
     const scheduleUpdate = await page.request.patch(`${root}?updateMask.fieldPaths=ceremonySchedule`, {
       headers, data: { fields: { ceremonySchedule: { mapValue: { fields: {
+        shaadi: { mapValue: { fields: {
+          dateTime: { stringValue: '2027-03-08T18:30:00' },
+          theme: { stringValue: 'Demo wedding evening' }, isDemo: { booleanValue: true },
+        } } },
         haldi: { mapValue: { fields: {
           dateTime: { stringValue: '2027-03-07T10:00:00' },
           theme: { stringValue: 'Demo marigold morning' }, isDemo: { booleanValue: true },
@@ -574,7 +578,7 @@ test.describe('migrated wedding compatibility', () => {
     await page.getByRole('button', { name: 'Haldi Ceremony', exact: true }).click();
     await expect(page.locator('main')).toContainText('Demo timing - not confirmed');
     await expect(page.locator('main')).toContainText('Haldi Ceremony (demo schedule)');
-    await expect(page.locator('main')).toContainText('Time not scheduled');
+    await expect(page.locator('main')).toContainText('Vivaah & Vedic Pheras (demo schedule)');
     await page.reload();
     await expect(page.getByRole('button', { name: 'Haldi Ceremony', exact: true })).toBeEnabled();
     await page.getByTitle('Edit Wedding Details', { exact: true }).click();
@@ -582,6 +586,7 @@ test.describe('migrated wedding compatibility', () => {
     await page.locator('form').getByRole('button', { name: 'Save Changes', exact: true }).click();
     await expect(page.locator('main')).toContainText('9 March 2027');
     await expect(page.locator('main')).not.toContainText('Time not scheduled');
+    await expect(page.locator('main')).not.toContainText('Vivaah & Vedic Pheras (demo schedule)');
   });
 });
 
