@@ -161,6 +161,11 @@ export interface WeddingConfig {
   inviteCode?: string;
   createdAt: string;
   updatedAt: string;
+  ceremonySchedule?: Partial<Record<Exclude<CeremonyEvent, 'all' | 'general'>, {
+    dateTime: string;
+    theme: string;
+    isDemo?: boolean;
+  }>>;
 }
 
 export interface ShoppingItem {

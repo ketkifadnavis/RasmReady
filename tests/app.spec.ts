@@ -560,6 +560,28 @@ test.describe('migrated wedding compatibility', () => {
     await expect(page.getByRole('heading', { name: 'Another imported engagement', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Imported engagement theme', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Imported engagement theme', exact: true })).toBeVisible();
+    const scheduleUpdate = await page.request.patch(`${root}?updateMask.fieldPaths=ceremonySchedule`, {
+      headers, data: { fields: { ceremonySchedule: { mapValue: { fields: {
+        haldi: { mapValue: { fields: {
+          dateTime: { stringValue: '2027-03-07T10:00:00' },
+          theme: { stringValue: 'Demo marigold morning' }, isDemo: { booleanValue: true },
+        } } },
+      } } } } },
+    });
+    expect(scheduleUpdate.ok()).toBe(true);
+    await navigate(page, 'Overview');
+    await expect(page.getByRole('button', { name: 'Haldi Ceremony', exact: true })).toBeEnabled();
+    await page.getByRole('button', { name: 'Haldi Ceremony', exact: true }).click();
+    await expect(page.locator('main')).toContainText('Demo timing - not confirmed');
+    await expect(page.locator('main')).toContainText('Haldi Ceremony (demo schedule)');
+    await expect(page.locator('main')).toContainText('Time not scheduled');
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Haldi Ceremony', exact: true })).toBeEnabled();
+    await page.getByTitle('Edit Wedding Details', { exact: true }).click();
+    await page.locator('form input[type="datetime-local"]').fill('2027-03-09T18:30');
+    await page.locator('form').getByRole('button', { name: 'Save Changes', exact: true }).click();
+    await expect(page.locator('main')).toContainText('9 March 2027');
+    await expect(page.locator('main')).not.toContainText('Time not scheduled');
   });
 });
 
@@ -571,4 +593,32 @@ test('Google sign-in opens the provider flow and cancellation is reported', asyn
   await expect(popup).toHaveURL(/127\.0\.0\.1:9099\/emulator\/auth\/handler/);
   await popup.close();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('popup-closed-by-user', { timeout: 15_000 });
+});
+
+test('new Google users can create a wedding and returning Google users recover their workspace', async ({ page }) => {
+  const email = `google-${crypto.randomUUID()}@example.com`;
+  const googleLogin = async () => {
+    const opened = page.waitForEvent('popup');
+    await page.getByRole('button', { name: 'Continue with Google', exact: true }).click();
+    const popup = await opened;
+    await popup.locator('#add-account-button').click();
+    await popup.locator('#email-input').fill(email);
+    await popup.locator('#display-name-input').fill('Google Demo Tester');
+    await popup.locator('#sign-in').click();
+  };
+  await page.goto('./');
+  await googleLogin();
+  await page.getByRole('button', { name: 'Create a wedding', exact: true }).click();
+  await expect(page.getByLabel('Your name', { exact: true })).toHaveValue('Google Demo Tester');
+  await page.getByLabel("Partner's name", { exact: true }).fill('Google Demo Partner');
+  await page.getByLabel('Wedding date and time', { exact: true }).fill('2027-03-08T18:30');
+  await page.getByLabel('Venue and location', { exact: true }).fill('Google Demo Venue');
+  await page.locator('form').getByRole('button', { name: 'Create wedding', exact: true }).click();
+  await page.getByRole('button', { name: 'Get Started', exact: true }).click();
+  await waitForSave(page);
+  await page.getByTitle('Your account', { exact: true }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await googleLogin();
+  await expect(page.getByTitle('Switch between weddings or join another', { exact: true })).toContainText('Google Demo Partner');
+  await expect(page.locator('main')).toContainText('Google Demo Venue');
 });

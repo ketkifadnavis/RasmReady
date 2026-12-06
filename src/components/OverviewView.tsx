@@ -82,6 +82,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     mehendi: { label: `${wedding.brideName}'s Mehendi`, date: '', muhurat: 'Not scheduled' },
     engagement: { label: 'Engagement', date: '', muhurat: 'Not scheduled' },
   };
+  for (const key of Object.keys(celebrationTargetDates) as CountdownTarget[]) {
+    if (key === 'shaadi' && !/^\d{4}-\d{2}-\d{2}$/.test(wedding.weddingDate)) continue;
+    const saved = wedding.ceremonySchedule?.[key === 'engagement' ? 'roka' : key];
+    if (saved?.dateTime) {
+      celebrationTargetDates[key].date = saved.dateTime;
+      celebrationTargetDates[key].muhurat = saved.isDemo ? 'Demo timing - not confirmed' : saved.theme;
+    }
+  }
 
   const currentTarget = celebrationTargetDates[countdownTarget] || celebrationTargetDates.shaadi;
 
